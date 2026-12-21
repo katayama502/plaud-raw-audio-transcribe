@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Plaudの録音を、Plaud側でまだ文字起こししていないものも含めて音声ごと取り込み、Claudeが文字起こしから議事録まで作るスキル・プラグイン。">
+<meta property="og:title" content="Plaud録音の文字起こしスキル">
+<meta property="og:description" content="Plaudの録音を音声ごと取り込み、Claudeが文字起こしから議事録まで作ります。">
+<meta property="og:image" content="https://katayama502.github.io/plaud-raw-audio-transcribe/img/device.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Plaud録音の文字起こしスキル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07101f;--bg2:#0c1a30;--line:#1d3150;--ink:#eef3fa;--mute:#9fb0c8;--cyan:#4fd6ee;--orange:#ff9d47}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;font-weight:900;line-height:1.2;margin:0}
+p{margin:0}
+img{display:block;width:100%;height:auto}
+a{color:inherit}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.k{color:var(--cyan)}
+.o{color:var(--orange)}
+
+/* hero */
+.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:flex-end;background:#050b16}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,22,.94) 0%,rgba(5,11,22,.72) 42%,rgba(5,11,22,.05) 78%),linear-gradient(0deg,rgba(5,11,22,.9) 0%,rgba(5,11,22,0) 40%)}
+.hero .wrap{position:relative;z-index:1;width:100%}
+.hero .copy{max-width:600px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--cyan);border:1px solid rgba(79,214,238,.45);border-radius:99px;padding:4px 14px;margin-bottom:22px;background:rgba(7,16,31,.6)}
+.hero h1{font-size:clamp(36px,5.6vw,60px);letter-spacing:.01em}
+.hero p.lead{margin-top:22px;font-size:clamp(16px,1.7vw,18px);color:#d2dcea;max-width:540px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px}
+.btn.p{background:var(--orange);color:#1b0d00}
+.btn.s{border:1px solid #3a5478;color:var(--ink);background:rgba(7,16,31,.5)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* sections */
+.head{max-width:720px;margin-bottom:clamp(28px,4vw,48px)}
+.head h2{font-size:clamp(28px,3.8vw,42px)}
+.head p{margin-top:14px;color:var(--mute);font-size:17px}
+
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.vs>div{border-radius:16px;padding:clamp(22px,3vw,34px);border:1px solid var(--line);background:var(--bg2)}
+.vs h3{font-size:19px;margin-bottom:14px}
+.vs ul{margin:0;padding-left:1.2em;color:#c9d4e3}
+.vs li+li{margin-top:6px}
+.vs .good{border-color:rgba(79,214,238,.5);background:linear-gradient(160deg,rgba(79,214,238,.12),rgba(12,26,48,1) 60%)}
+.vs .label{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.vs .good .label{color:var(--cyan)}
+
+.flow{background:#060d1a;border-block:1px solid var(--line)}
+.flow figure{margin:0 0 clamp(24px,3vw,40px);border-radius:18px;overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;padding-top:18px;border-top:2px solid var(--line)}
+.steps li:nth-child(1){border-color:var(--orange)}
+.steps li:nth-child(2){border-color:var(--cyan)}
+.steps li:nth-child(3){border-color:#ffd2a6}
+.steps li::before{content:"STEP " counter(s);font:700 13px/1 "Noto Sans JP",sans-serif;color:var(--mute);display:block;margin-bottom:10px}
+.steps h3{font-size:20px;margin-bottom:8px}
+.steps p{color:#c2cede;font-size:15.5px}
+
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.split figure{margin:0;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.split h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:16px}
+.split>div>p{color:#c9d4e3}
+
+.note{margin-top:24px;border-radius:14px;background:#0a1526;border:1px solid var(--line);overflow:hidden}
+.note .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.note pre{margin:0;padding:16px 18px;overflow-x:auto;font:13.5px/1.7 ui-monospace,"SFMono-Regular",Menlo,monospace;color:#dce6f3;white-space:pre}
+.note pre b{color:var(--cyan);font-weight:600}
+.note pre i{color:var(--orange);font-style:normal}
+.sample{font-size:13px;color:var(--mute);margin-top:10px}
+
+.sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.sec div{padding:16px 18px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.sec h3{font-size:16px;margin-bottom:4px;color:var(--cyan)}
+.sec p{font-size:14.5px;color:#c2cede;line-height:1.65}
+
+.req{background:#060d1a;border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{border-radius:16px;padding:clamp(22px,3vw,32px);background:var(--bg2);border:1px solid var(--line)}
+.card h3{font-size:20px;margin-bottom:16px}
+.card ol,.card ul{margin:0;padding-left:1.3em;color:#c9d4e3}
+.card li+li{margin-top:10px}
+.say{display:flex;flex-direction:column;gap:10px;list-style:none;padding:0!important}
+.say li{margin:0!important;padding:12px 16px;border-radius:12px 12px 12px 4px;background:#13243f;border:1px solid #23406a;color:var(--ink);font-weight:500}
+.say li span{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:2px}
+
+.end{position:relative;overflow:hidden;background:#04112a}
+.end>img{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(980px,90%);opacity:.95}
+.end::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#04112a 30%,rgba(4,17,42,.55) 60%,rgba(4,17,42,0))}
+.end .wrap{position:relative;z-index:1;min-height:340px;display:flex;flex-direction:column;justify-content:center}
+.end h2{font-size:clamp(30px,4.4vw,48px);max-width:560px}
+.end p{color:#c9d4e3;margin-top:16px;max-width:480px}
+
+.card .btns{margin-top:22px}
+.card a{color:var(--cyan)}
+.head a{color:var(--cyan)}
+.hint{font-size:14.5px;color:var(--mute);margin-bottom:12px}
+.hint:last-child{margin:14px 0 0}
+.cmd{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.cmd code{flex:1;display:block;padding:12px 14px;border-radius:10px;background:#06101f;border:1px solid var(--line);font:13.5px/1.5 ui-monospace,Menlo,monospace;color:#dce6f3;overflow-wrap:anywhere}
+.cmd button{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a5478;background:#13243f;color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;cursor:pointer}
+.cmd button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.src{margin-top:22px;font-size:14.5px;color:var(--mute)}
+.src a{color:var(--cyan)}
+footer{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-direction:column;gap:6px}
+
+@media(max-width:820px){
+ .vs,.steps,.split,.split.rev,.cols,.sec{grid-template-columns:minmax(0,1fr)}
+ .split.rev figure{order:-1}
+ .hero{min-height:auto;flex-direction:column;align-items:stretch}
+ .hero>img{position:static;height:auto;aspect-ratio:16/10;object-position:70% 50%}
+ .hero::after{display:none}
+ .hero .wrap{padding-top:28px}
+ .end>img{position:static;transform:none;width:100%;margin-bottom:8px}
+ .end::after{display:none}
+ .end .wrap{min-height:auto}
+}
+@media(prefers-reduced-motion:no-preference){.btn{transition:transform .15s}.btn:hover{transform:translateY(-1px)}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+ <img src="img/hero.jpg" alt="夜の机の上で、カード型のボイスレコーダーから青い音の波が伸び、ノートパソコンの文字の行に変わっていく写真">
+ <div class="band wrap">
+  <div class="copy">
+   <span class="tag">Claudeのスキル・プラグイン</span>
+   <h1>録音したら、<br>あとは<span class="k">文字</span>に<br>なって届く。</h1>
+   <p class="lead">Plaudの録音を、まだ文字起こししていないものまで音声ごと取り込み、Claudeが文字起こしから議事録まで作ります。</p>
+   <div class="btns">
+    <a class="btn p" href="#install">追加する</a>
+    <a class="btn s" href="#how">仕組みを見る</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="why">
+ <div class="wrap">
+  <div class="head">
+   <h2>Plaudの枠を使わずに、<br><span class="o">議事録まで</span>。</h2>
+   <p>PlaudとClaudeをつなぐコネクタは、Plaudがすでに作った文字起こしや要約を読む仕組みです。このスキルは音声ファイルそのものを取りに行き、文字起こしと議事録をClaudeの側で作ります。</p>
+  </div>
+  <div class="vs">
+   <div>
+    <div class="label">コネクタだけの場合</div>
+    <h3>Plaudで処理済みの録音だけ</h3>
+    <ul>
+     <li>Plaudで文字起こし済みの録音だけ中身を読める</li>
+     <li>文字起こしはPlaudのプランの枠を使う</li>
+     <li>要約の形はPlaud側のテンプレートしだい</li>
+    </ul>
+   </div>
+   <div class="good">
+    <div class="label">このスキルを使う場合</div>
+    <h3>クラウドにある録音すべて</h3>
+    <ul>
+     <li>処理前の録音も、5分未満の短い録音も文字起こし</li>
+     <li>Plaudの文字起こし枠を使わない</li>
+     <li>会議は議事録、講義は講義ノートと形を選んでまとめる</li>
+     <li>全部の録音のToDoを最後に一覧で出す</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band flow" id="how">
+ <div class="wrap">
+  <div class="head">
+   <h2>3ステップで、録音が議事録に。</h2>
+   <p>話しかけるのはひと言だけ。音声の取得から文字起こし、議事録づくりまでClaudeが1件ずつ通して進めます。</p>
+  </div>
+  <figure><img src="img/flow.jpg" alt="ボイスレコーダー、クラウド、AIの3つの台が光の流れでつながり、最後に文書の束になる図" loading="lazy"></figure>
+  <ol class="steps">
+   <li><h3>録音してクラウドへ</h3><p>いつもどおりPlaudで録音。アプリのクラウド同期をオンにしておけば、録音はクラウドに上がります。</p></li>
+   <li><h3>「Plaudから取ってきて」</h3><p>Claudeが前日分の録音を一覧にして、音声ファイルを落とします。10秒未満の誤操作らしい録音は飛ばします。</p></li>
+   <li><h3>文字起こしと議事録</h3><p>音声認識エンジンで文字起こしし、そのまま決定事項やToDoを整理した議事録に。Obsidianの保管庫にも保存できます。</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="note">
+ <div class="wrap split">
+  <figure><img src="img/morning.jpg" alt="朝の光が差す机に、コーヒーとボイスレコーダー、ノートアプリを開いたノートパソコン" loading="lazy"></figure>
+  <div>
+   <h2>朝には、昨日の会議が<br><span class="k">議事録</span>になっている。</h2>
+   <p>録音1件につき1枚。概要、議題ごとの話し合い、決定事項、ToDo、時刻つきの全文までそろえます。聞き取りがあやしい数字や名前には「要確認」と時刻を付けます。</p>
+   <div class="note">
+    <div class="bar"><span>2026-04-08_1000_新サービス公開の打ち合わせ.md</span><span>Markdown</span></div>
+<pre><b>---</b>
+recorded_at: 2026-04-08 10:00
+duration_min: 45
+kind: 議事録
+<b>---</b>
+<i>## 概要</i>
+新サービスの公開日と準備の分担を決めた。
+<i>## 決定事項</i>
+- 公開は5月20日
+<i>## ToDo</i>
+| やること       | 担当 | 期限   |
+| 告知文の下書き | 佐藤 | 4/15   |
+| 料金表の確認   | 未定 | 未定   |
+<i>## 文字起こし</i>
+[00:00:12] それでは始めます……</pre>
+   </div>
+   <p class="sample">中身は説明用のサンプルです。</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="safe">
+ <div class="wrap split rev">
+  <div>
+   <h2>音声は、終わったら<br><span class="o">すぐ消す</span>。</h2>
+   <p>録音には会議の中身や個人の情報が入っています。取り扱いのルールをスキルの手順に組み込んであります。</p>
+   <div class="sec">
+    <div><h3>外に送らない</h3><p>文字起こしはClaudeの実行環境の中だけで行い、外部の文字起こしサービスへ送りません。</p></div>
+    <div><h3>処理後に削除</h3><p>文字起こしが終わったら、音声ファイルは作業フォルダごと消します。</p></div>
+    <div><h3>リンクを残さない</h3><p>音声のダウンロードリンクは期限つきの鍵と同じ扱い。会話やノートに書き残しません。</p></div>
+    <div><h3>Plaud側は変えない</h3><p>コネクタは読み取り専用。Plaudの録音や文字起こしには手を加えません。</p></div>
+   </div>
+  </div>
+  <figure><img src="img/secure.jpg" alt="ガラスのキューブの中で、鍵のマークを通った音の波が粒になって消え、一枚の文書になる様子" loading="lazy"></figure>
+ </div>
+</section>
+
+<section class="band req" id="start">
+ <div class="wrap">
+  <div class="head">
+   <h2>はじめる前に、そろえるもの。</h2>
+  </div>
+  <div class="cols">
+   <div class="card">
+    <h3>必要なもの</h3>
+    <ol>
+     <li>ClaudeとPlaudのコネクタがつながっていること</li>
+     <li>Plaudアプリのクラウド同期がオンになっていること</li>
+     <li>Claudeでコードの実行が使えること（音声の変換と文字起こしに使います）</li>
+     <li>Obsidianに保存したい場合は、パソコンとClaudeがつながっていること</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>こう話しかけます</h3>
+    <ul class="say">
+     <li>Plaudから取ってきて<span>前日分の録音をまとめて議事録に</span></li>
+     <li>まだ文字起こししてない録音を全部<span>保存済みのノートと見比べて、未処理の分だけ</span></li>
+     <li>12月15日から19日までの録音を議事録にして<span>期間を指定して取得</span></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="install">
+ <div class="wrap">
+  <div class="head">
+   <h2>追加する。</h2>
+   <p>使っているClaudeに合わせて選んでください。先に<a href="https://docs.plaud.ai/plaud-mcp-cli/mcp">Plaud公式の手順</a>で、PlaudのコネクタをClaudeにつないでおきます。</p>
+  </div>
+  <div class="cols">
+   <div class="card">
+    <h3>Claudeのアプリ（claude.ai・デスクトップ）</h3>
+    <ol>
+     <li>スキルのZIPをダウンロードします。</li>
+     <li>Claudeのプラグイン（またはスキル）の画面から、ZIPをアップロードします。くわしくは<a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claudeの公式ヘルプ</a>へ。</li>
+     <li>設定で「コード実行」がオンになっているか確かめます。</li>
+    </ol>
+    <div class="btns"><a class="btn p" href="plaud-raw-audio-transcribe.zip" download>ZIPをダウンロード</a></div>
+   </div>
+   <div class="card">
+    <h3>Claude Code</h3>
+    <p class="hint">Claude Codeで、次の2行を順に入力します。</p>
+    <div class="cmd"><code id="c1">/plugin marketplace add katayama502/plaud-raw-audio-transcribe</code><button type="button" data-copy="c1">コピー</button></div>
+    <div class="cmd"><code id="c2">/plugin install plaud-raw-audio-transcribe@katayama502-plaud</code><button type="button" data-copy="c2">コピー</button></div>
+    <p class="hint">パソコンにPythonとffmpegが入っている必要があります。</p>
+   </div>
+  </div>
+  <p class="src"><a href="https://github.com/katayama502/plaud-raw-audio-transcribe">GitHubでソースを見る</a>（MITライセンス）</p>
+ </div>
+</section>
+
+<section class="band end">
+ <img src="img/device.jpg" alt="濃紺の空間に浮かぶカード型のボイスレコーダーから、青とオレンジの光の帯が流れ出す画像">
+ <div class="wrap">
+  <h2>録るのは、あなた。<br>まとめるのは、Claude。</h2>
+  <p>長い録音ほど文字起こしに時間がかかるので、短い録音から順に仕上げて、できたものから届けます。</p>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <span>このスキルはPlaud社およびAnthropic社の公式製品ではありません。Plaudはその権利者の商標です。</span>
+  <span>文字起こしにはオープンソースの音声認識エンジン（faster-whisper）を使います。</span>
+  <span><a href="https://github.com/katayama502/plaud-raw-audio-transcribe">GitHub</a>・MITライセンス</span>
+ </div>
+</footer>
+
+<script>
+{
+ for (const b of document.querySelectorAll('[data-copy]')) {
+  b.addEventListener('click', async () => {
+   const t = document.getElementById(b.dataset.copy).textContent;
+   try { await navigator.clipboard.writeText(t); b.textContent = 'コピーしました'; }
+   catch (e) { b.textContent = '選択してコピー'; const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+   setTimeout(() => { b.textContent = 'コピー'; }, 2000);
+  });
+ }
+}
+</script>
+
+</body>
+</html>

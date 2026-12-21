@@ -1,0 +1,11 @@
+{
+  "name": "plaud-raw-audio-transcribe",
+  "description": "Plaudの録音を、Plaud側で文字起こししていないものも含めて音声ごと取得し、文字起こしから議事録まで作る",
+  "version": "1.0.0",
+  "author": {
+    "name": "katayama502"
+  },
+  "homepage": "https://katayama502.github.io/plaud-raw-audio-transcribe/",
+  "repository": "https://github.com/katayama502/plaud-raw-audio-transcribe",
+  "license": "MIT"
+}
