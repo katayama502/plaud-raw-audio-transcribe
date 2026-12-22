@@ -1,7 +1,7 @@
 {
   "name": "plaud-raw-audio-transcribe",
-  "description": "Plaudの録音を、Plaud側で文字起こししていないものも含めて音声ごと取得し、文字起こしから議事録まで作る",
-  "version": "1.0.0",
+  "description": "Plaudの録音を、Plaud側で文字起こししていないものも含めて音声ごと取得し、文字起こしと議事録づくり、毎朝の自動仕分け（タスク・希望・要件・要確認・メモ）まで行う",
+  "version": "1.1.0",
   "author": {
     "name": "katayama502"
   },

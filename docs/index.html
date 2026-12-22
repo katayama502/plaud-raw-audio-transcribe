@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Plaudの録音を、Plaud側でまだ文字起こししていないものも含めて音声ごと取り込み、Claudeが文字起こしから議事録まで作るスキル・プラグイン。">
+<meta name="description" content="Plaudの録音を、Plaud側でまだ文字起こししていないものも含めて音声ごと取り込み、Claudeが文字起こしから議事録、毎朝の自動仕分けまで行うスキル・プラグイン。">
 <meta property="og:title" content="Plaud録音の文字起こしスキル">
-<meta property="og:description" content="Plaudの録音を音声ごと取り込み、Claudeが文字起こしから議事録まで作ります。">
+<meta property="og:description" content="Plaudの録音を音声ごと取り込み、Claudeが文字起こしから議事録、毎朝の自動仕分けまで行います。">
 <meta property="og:image" content="https://katayama502.github.io/plaud-raw-audio-transcribe/img/device.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <title>Plaud録音の文字起こしスキル</title>
@@ -40,6 +40,22 @@ a{color:inherit}
 .btn.p{background:var(--orange);color:#1b0d00}
 .btn.s{border:1px solid #3a5478;color:var(--ink);background:rgba(7,16,31,.5)}
 .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* 自動仕分け */
+.auto{background:#060d1a;border-block:1px solid var(--line)}
+.new{display:inline-block;font-size:13px;font-weight:700;color:#1b0d00;background:var(--orange);border-radius:99px;padding:3px 12px;margin-bottom:16px}
+.day{list-style:none;margin:0 0 clamp(28px,4vw,48px);padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.day li{position:relative;padding:30px 16px 0 0}
+.day li::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--orange));opacity:.55}
+.day li::after{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.day li:last-child::before{display:none}.day li:last-child::after{background:var(--orange);box-shadow:0 0 14px var(--orange)}
+.day h3{font-size:19px;margin-bottom:4px}.day p{font-size:14.5px;color:#c2cede;line-height:1.65}
+.sort{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+.sort dl{margin:0;display:grid;gap:0}.sort dl div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}.sort dl div:first-child{border-top:0;padding-top:0}
+.sort dt{font-weight:700;color:var(--cyan)}.sort dd{margin:0;color:#c9d4e3;font-size:15px}
+.memo{list-style:none;margin:0;padding:0!important;display:grid;gap:10px}.memo li{margin:0!important;padding:12px 16px;border-radius:12px;background:#0a1526;border:1px solid var(--line);color:var(--ink)}
+.memo span{display:block;margin-top:5px;font-size:13px;color:var(--mute)}.memo b{color:var(--orange);font-weight:700}
+.say2{margin-top:22px;padding:18px 22px;border-radius:14px;border:1px solid rgba(255,157,71,.5);background:rgba(255,157,71,.08)}.say2 b{color:var(--orange)}
 
 /* sections */
 .head{max-width:720px;margin-bottom:clamp(28px,4vw,48px)}
@@ -116,7 +132,8 @@ footer{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px
 footer .wrap{display:flex;flex-direction:column;gap:6px}
 
 @media(max-width:820px){
- .vs,.steps,.split,.split.rev,.cols,.sec{grid-template-columns:minmax(0,1fr)}
+ .day li{padding:0 0 22px 34px}.day li::before{left:7px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(var(--cyan),var(--orange))}.day li::after{top:5px}
+ .vs,.steps,.split,.split.rev,.cols,.sec,.day,.sort{grid-template-columns:minmax(0,1fr)}
  .split.rev figure{order:-1}
  .hero{min-height:auto;flex-direction:column;align-items:stretch}
  .hero>img{position:static;height:auto;aspect-ratio:16/10;object-position:70% 50%}
@@ -137,10 +154,10 @@ footer .wrap{display:flex;flex-direction:column;gap:6px}
   <div class="copy">
    <span class="tag">Claudeのスキル・プラグイン</span>
    <h1>録音したら、<br>あとは<span class="k">文字</span>に<br>なって届く。</h1>
-   <p class="lead">Plaudの録音を、まだ文字起こししていないものまで音声ごと取り込み、Claudeが文字起こしから議事録まで作ります。</p>
+   <p class="lead">Plaudの録音を、まだ文字起こししていないものまで音声ごと取り込み、Claudeが文字起こしから議事録まで作ります。毎朝自動で動かして、話の中のタスクを仕分けることもできます。</p>
    <div class="btns">
     <a class="btn p" href="#install">追加する</a>
-    <a class="btn s" href="#how">仕組みを見る</a>
+    <a class="btn s" href="#auto">毎朝の自動仕分け</a>
    </div>
   </div>
  </div>
@@ -220,6 +237,45 @@ kind: 議事録
  </div>
 </section>
 
+<section class="band auto" id="auto">
+ <div class="wrap">
+  <div class="head">
+   <span class="new">1.1.0で追加</span>
+   <h2>話した1日が、翌朝には<br><span class="o">仕分け済み</span>。</h2>
+   <p>前日1日分の録音を、毎朝Claudeが自動で取りに行きます。文字に起こして、話を1件ずつに分け、やることと、そうでないものに仕分けます。</p>
+  </div>
+  <ol class="day">
+   <li><h3>話す</h3><p>いつもどおり、Plaudで1日を録音します。</p></li>
+   <li><h3>取ってくる</h3><p>毎朝5:40に前日分を取得。終わらなければ9:40と12:40にやり直します。</p></li>
+   <li><h3>文字にする</h3><p>音声ファイルから直接、文字起こしします。</p></li>
+   <li><h3>仕分ける</h3><p>5つの種類と、依頼・話した人の印を付けます。</p></li>
+   <li><h3>残す</h3><p>Googleドライブに保存し、Obsidianへも写せます。件数は通知で届きます。</p></li>
+  </ol>
+  <div class="sort">
+   <div class="card">
+    <h3>5つの仕分け</h3>
+    <dl>
+     <div><dt>タスク</dt><dd>やると決めた、引き受けた、期限がある</dd></div>
+     <div><dt>希望</dt><dd>できたらいいな、いつかやりたい</dd></div>
+     <div><dt>要件</dt><dd>求められる条件や仕様、決まりごと</dd></div>
+     <div><dt>要確認</dt><dd>判断できないもの。無理に決めません</dd></div>
+     <div><dt>メモ</dt><dd>残す価値のある決定や情報</dd></div>
+    </dl>
+   </div>
+   <div class="card">
+    <h3>できあがるメモ</h3>
+    <ul class="memo">
+     <li>告知文の下書きを送る<span><b>#タスク</b> #依頼された #話者_他の人　期限：4/15　[00:12:34]</span></li>
+     <li>申し込みは電話でも受けられるようにする<span><b>#要件</b> #話者_本人　[00:21:08]</span></li>
+     <li>来年は動画でも案内を出したい<span><b>#希望</b> #話者_不明　[00:33:50]</span></li>
+    </ul>
+    <p class="sample">中身は説明用のサンプルです。声の聞き分けはできないので、だれの話か確かでなければ「不明」にします。</p>
+   </div>
+  </div>
+  <p class="say2">始めるときは<b>「Plaudを毎朝自動で仕分けて」</b>とひと言。名前、時刻、残す場所を聞いて、Claudeが定期タスクを作ります。取引先の名前や依頼の段階など、自分用の印も足せます。</p>
+ </div>
+</section>
+
 <section class="band" id="safe">
  <div class="wrap split rev">
   <div>
@@ -230,6 +286,8 @@ kind: 議事録
     <div><h3>処理後に削除</h3><p>文字起こしが終わったら、音声ファイルは作業フォルダごと消します。</p></div>
     <div><h3>リンクを残さない</h3><p>音声のダウンロードリンクは期限つきの鍵と同じ扱い。会話やノートに書き残しません。</p></div>
     <div><h3>Plaud側は変えない</h3><p>コネクタは読み取り専用。Plaudの録音や文字起こしには手を加えません。</p></div>
+    <div><h3>決めた場所にだけ書く</h3><p>自動仕分けが書くのは、決めたフォルダの中だけ。上書きも削除もしません。</p></div>
+    <div><h3>録音は伝えてから</h3><p>周りの人の声も入ります。録音することを、相手に先に伝えてください。</p></div>
    </div>
   </div>
   <figure><img src="img/secure.jpg" alt="ガラスのキューブの中で、鍵のマークを通った音の波が粒になって消え、一枚の文書になる様子" loading="lazy"></figure>
@@ -249,6 +307,7 @@ kind: 議事録
      <li>Plaudアプリのクラウド同期がオンになっていること</li>
      <li>Claudeでコードの実行が使えること（音声の変換と文字起こしに使います）</li>
      <li>Obsidianに保存したい場合は、パソコンとClaudeがつながっていること</li>
+     <li>毎朝の自動仕分けには、Claudeの定期タスクと、Googleドライブのコネクタ</li>
     </ol>
    </div>
    <div class="card">
@@ -257,6 +316,7 @@ kind: 議事録
      <li>Plaudから取ってきて<span>前日分の録音をまとめて議事録に</span></li>
      <li>まだ文字起こししてない録音を全部<span>保存済みのノートと見比べて、未処理の分だけ</span></li>
      <li>12月15日から19日までの録音を議事録にして<span>期間を指定して取得</span></li>
+     <li>Plaudを毎朝自動で仕分けて<span>定期タスクを作って、翌朝から自動で</span></li>
     </ul>
    </div>
   </div>
@@ -273,17 +333,18 @@ kind: 議事録
    <div class="card">
     <h3>Claudeのアプリ（claude.ai・デスクトップ）</h3>
     <ol>
-     <li>スキルのZIPをダウンロードします。</li>
-     <li>Claudeのプラグイン（またはスキル）の画面から、ZIPをアップロードします。くわしくは<a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claudeの公式ヘルプ</a>へ。</li>
+     <li>スキルのZIPをダウンロードします。自動仕分けも使うなら、2つとも必要です。</li>
+     <li>Claudeのプラグイン（またはスキル）の画面から、ZIPを1つずつアップロードします。くわしくは<a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claudeの公式ヘルプ</a>へ。</li>
      <li>設定で「コード実行」がオンになっているか確かめます。</li>
     </ol>
-    <div class="btns"><a class="btn p" href="plaud-raw-audio-transcribe.zip" download>ZIPをダウンロード</a></div>
+    <div class="btns"><a class="btn p" href="plaud-raw-audio-transcribe.zip" download>文字起こしと議事録</a><a class="btn s" href="plaud-daily-sort.zip" download>毎朝の自動仕分け</a></div>
    </div>
    <div class="card">
     <h3>Claude Code</h3>
     <p class="hint">Claude Codeで、次の2行を順に入力します。</p>
     <div class="cmd"><code id="c1">/plugin marketplace add katayama502/plaud-raw-audio-transcribe</code><button type="button" data-copy="c1">コピー</button></div>
     <div class="cmd"><code id="c2">/plugin install plaud-raw-audio-transcribe@katayama502-plaud</code><button type="button" data-copy="c2">コピー</button></div>
+    <p class="hint">2つのスキルが一緒に入ります。前に追加した人は、プラグインを更新してください。</p>
     <p class="hint">パソコンにPythonとffmpegが入っている必要があります。</p>
    </div>
   </div>
