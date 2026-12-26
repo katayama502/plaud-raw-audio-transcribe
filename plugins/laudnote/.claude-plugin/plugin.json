@@ -1,0 +1,12 @@
+{
+  "name": "laudnote",
+  "displayName": "Laudnote",
+  "description": "録音を、話した人つきの文字起こし・議事録・毎日のまとめ（やること・依頼・相談・案件）に整理して、Googleドライブに入れるプラグイン。Plaudの録音をClaudeで扱う。無料プラン同士でも使える。Plaud社・Anthropic社の公式製品ではない",
+  "version": "1.1.0",
+  "author": {
+    "name": "katayama502"
+  },
+  "license": "MIT",
+  "homepage": "https://katayama502.github.io/plaud-raw-audio-transcribe/",
+  "repository": "https://github.com/katayama502/plaud-raw-audio-transcribe"
+}

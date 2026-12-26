@@ -1,14 +1,14 @@
 {
   "name": "katayama502-plaud",
-  "description": "Plaudの録音を音声ごと取り込み、文字起こし・議事録・毎朝の自動仕分けを行うプラグイン",
+  "description": "Plaudの録音を、翌朝には議事録とやることに整理してGoogleドライブに入れるプラグイン「Laudnote」",
   "owner": {
     "name": "katayama502"
   },
   "plugins": [
     {
-      "name": "plaud-raw-audio-transcribe",
-      "source": "./plugins/plaud-raw-audio-transcribe",
-      "description": "Plaudの録音を、Plaud側で文字起こししていないものも含めて音声ごと取得し、文字起こしと議事録づくり、毎朝の自動仕分け（タスク・希望・要件・要確認・メモ）まで行う"
+      "name": "laudnote",
+      "source": "./plugins/laudnote",
+      "description": "Plaudの録音を、話した人つきの文字起こし・議事録・毎日のまとめに整理して、Googleドライブに入れる。議事録はGoogleドキュメントなので、Geminiからも参照できる"
     }
   ]
 }
