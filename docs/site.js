@@ -15,3 +15,11 @@ document.querySelectorAll('[data-copy]').forEach((b) => {
     setTimeout(() => { b.textContent = 'コピー'; }, 2000);
   });
 });
+
+const share = document.getElementById('share');
+if (share && navigator.share) {
+  share.hidden = false;
+  share.addEventListener('click', () => {
+    navigator.share({ title: document.title, url: 'https://katayama502.github.io/plaud-raw-audio-transcribe/' }).catch(() => {});
+  });
+}

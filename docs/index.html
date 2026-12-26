@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Laudnote（ラウドノート） 昨日の録音が、今朝には議事録に</title>
 <meta name="description" content="Plaudで録った1日が、翌朝には議事録とやることになってGoogleドライブに届きます。たまった議事録は、Geminiでも使えます。Claudeのプラグインです。">
@@ -65,7 +66,7 @@ section .in{max-width:38em;margin-top:16px}
 
 img{display:block;max-width:100%;height:auto}
 .flow{width:100%;margin-top:64px}
-.flow+figure .day{margin-top:64px}
+picture+figure .day{margin-top:64px}
 .pair{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:center}
 .pair>img{justify-self:end;max-height:300px;width:auto}
 
@@ -85,7 +86,8 @@ img{display:block;max-width:100%;height:auto}
 .steps li{counter-increment:s;}
 .steps img{height:190px;width:auto;margin-bottom:16px}
 .steps h3{font-size:18px}
-.steps h3::before{content:counter(s) ". ";color:var(--green)}
+.steps h3{display:grid;grid-template-columns:auto 1fr;column-gap:.45em}
+.steps h3::before{content:counter(s) ".";color:var(--green)}
 .steps p{margin-top:4px}
 .steps .btn{margin-top:14px}
 .cc{max-width:46em;margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
@@ -101,27 +103,92 @@ img{display:block;max-width:100%;height:auto}
 footer{border-top:1px solid var(--line);padding:32px 0 56px;font-size:14px;color:var(--sub)}
 footer p+p{margin-top:8px}
 
+/* 日本語の改行と、押しやすさ */
+h1,h2,h3,dt{text-wrap:balance}
+p,dd,li,td{text-wrap:pretty}
+h1,h2,h3,p,dt,dd,li,td,figcaption{word-break:auto-phrase;overflow-wrap:anywhere}
+.day h2 span,.sum small,.k,.rec span{white-space:nowrap}
+.day h2 span,.sum small{display:inline-block}
+.day h2 b{font-weight:inherit}
+nav a,.name{display:inline-block;padding:10px 0;margin:-10px 0}
+footer a{display:inline-block;padding:10px 0;margin:-10px 0}
+.pc{display:none}
+.w{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+
+@media(max-width:960px){
+  .day>div+div:not(.next){padding-left:28px;margin-left:28px}
+  .pair{gap:36px}
+  .steps{gap:32px}
+  .steps img{height:auto;max-height:170px}
+  .notes{column-gap:36px}
+}
 @media(max-width:760px){
-  .w{padding-left:20px;padding-right:20px}
-  nav a:not(:last-child){display:none}
-  .top{padding-top:40px;padding-bottom:64px}
-  .day{grid-template-columns:1fr;margin-top:48px}
-  .day>div+div{padding-left:0;margin-left:0;border-left:0;border-top:1px solid var(--line)}
-  section{padding:64px 0}
-  .ask div,.notes{grid-template-columns:1fr}
+  body{line-height:1.85}
+  .w{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  header .w{padding-top:16px;padding-bottom:16px;align-items:center}
+  nav{gap:20px}
+  nav a span{display:none}
+  .top{padding-top:32px;padding-bottom:56px}
+  .lead{margin-top:20px;font-size:16px}
+  .go{margin-top:24px}
   .flow{margin-top:40px}
-  .flow+figure .day{margin-top:40px}
-  .pair{grid-template-columns:1fr;gap:28px}
-  .pair>img{justify-self:start;max-height:240px}
-  .steps{grid-template-columns:1fr;gap:40px}
-  .steps img{height:160px}
-  .cmd{flex-direction:column;align-items:stretch}
-  .cmd code{flex:none}
+  picture+figure .day{margin-top:40px}
+  .day{grid-template-columns:1fr}
+  .day>div{padding:20px 0 24px}
+  .day>div+div:not(.next){padding-left:0;margin-left:0;border-left:0;border-top:1px solid var(--line)}
+  .rec{margin-top:6px}
+  .rec li{grid-template-columns:3.4em 1fr auto}
+  section{padding:56px 0}
+  section h2{font-size:25px}
+  section .in{margin-top:12px}
+  .pair{grid-template-columns:1fr;gap:24px}
+  .pair>img{justify-self:center;max-height:230px}
+  .files{margin-top:28px;border-top:1px solid var(--ink)}
   .files thead{display:none}
-  .files tr{display:block;padding:18px 0;border-bottom:1px solid var(--line)}
-  .files tbody th,.files td{display:block;width:auto;padding:0;border:0}
-  .files td[data-l]{margin-top:4px}
-  .files.cmp td::before{content:attr(data-l) "：";color:var(--sub)}
+  .files:not(.cmp) tr{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+  .files:not(.cmp) th,.files:not(.cmp) td{width:auto;padding:0;border:0}
+  .files:not(.cmp) td{grid-row:2;grid-column:1/-1}
+  .files:not(.cmp) td.k{grid-row:1;grid-column:2;font-size:14px;color:var(--sub)}
+  .cmp tbody{display:block}
+  .cmp tr{display:grid;grid-template-columns:1fr 1fr;padding:16px 0;border-bottom:1px solid var(--line)}
+  .cmp tbody th{grid-column:1/-1;width:auto;padding:0 0 6px;border:0}
+  .cmp td{padding:0 12px 0 0;border:0;line-height:1.7;font-size:15px}
+  .cmp td+td{padding:0 0 0 16px;border-left:1px solid var(--line)}
+  .cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--sub)}
+  .cmp td+td::before{color:var(--green)}
+  .ask{margin-top:28px}
+  .ask div{grid-template-columns:1fr;padding:18px 0}
+  .ask dt{font-size:17px}
+  .ask dd{font-size:15px}
+  .next p{font-size:17px}
+  .how{margin-top:24px}
+  .steps{grid-template-columns:1fr;gap:0;margin-top:24px}
+  .steps li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+  .steps img{width:96px;height:auto;margin:0}
+  .steps h3{font-size:16px}
+  .steps p{font-size:15px;line-height:1.75}
+  .steps .btn{margin-top:10px;padding:10px 22px}
+  .pc{display:block;padding:16px 0 0;border-top:1px solid var(--line);font-size:14px;line-height:1.8}
+  #share{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--green);border-radius:4px;background:#fff;color:var(--green);font:inherit;font-size:15px;font-weight:600}
+  #share[hidden]{display:none}
+  .cc{margin-top:32px;padding-top:24px}
+  .cmd{gap:8px}
+  .cmd code{padding:12px;font-size:13px;white-space:nowrap;overflow-x:auto;overflow-wrap:normal}
+  .cmd button{min-width:7.6em;min-height:46px;font-size:13px}
+  .notes{grid-template-columns:1fr;gap:20px;margin-top:28px}
+  footer{padding:24px 0 calc(40px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){
+  .go .btn{width:100%;text-align:center}
+  .go .small{width:100%;text-align:center}
+  h1{font-size:clamp(29px,8.6vw,36px)}
+}
+@media(max-width:360px){
+  .day h2 span,.sum small{display:block;margin-left:0}
+  nav .n1{display:none}
+  .steps li{grid-template-columns:72px 1fr}
+  .steps img{width:72px}
+  .next p{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -129,7 +196,7 @@ footer p+p{margin-top:8px}
 <body>
 <header><div class="w">
   <a class="name" href="./">Laudnote</a>
-  <nav aria-label="ページ内"><a href="#drive">ドライブに集まる</a><a href="#gemini">Geminiで使う</a><a href="#start">はじめかた</a></nav>
+  <nav aria-label="ページ内"><a class="n1" href="#drive">ドライブ<span>に集まる</span></a><a href="#gemini">Gemini<span>で使う</span></a><a href="#start">はじめかた</a></nav>
 </div></header>
 
 <main>
@@ -138,7 +205,7 @@ footer p+p{margin-top:8px}
   <p class="lead">Plaudで録った1日を、Claudeが議事録とやることにまとめ、Googleドライブに入れます。たまった議事録は、そのままGeminiでも使えます。</p>
   <div class="go"><a class="btn" href="#start">はじめかたを見る</a><span class="small">無料プランでも使えます</span></div>
 
-  <img class="flow" src="img/flow.webp" width="1522" height="424" alt="打ち合わせを録音し、議事録ができ、それを手元に置いて仕事を進めるまでの流れ">
+  <picture><source media="(max-width:560px)" srcset="img/flow-m.webp" width="780" height="813"><img class="flow" src="img/flow.webp" width="1522" height="424" alt="打ち合わせを録音し、議事録ができ、それを手元に置いて仕事を進めるまでの流れ"></picture>
 
   <figure>
     <div class="day">
@@ -152,7 +219,7 @@ footer p+p{margin-top:8px}
         </ul>
       </div>
       <div>
-        <h2>けさ、ドライブにあるもの<span>4月8日（水）のまとめ</span></h2>
+        <h2><b class="b">けさ、ドライブにあるもの</b><span>4月8日（水）のまとめ</span></h2>
         <div class="sum">
           <h3>やること</h3>
           <ul class="todo">
@@ -169,7 +236,7 @@ footer p+p{margin-top:8px}
       </div>
       <div class="next">
         <h2>そのあと、Geminiに頼めること</h2>
-        <p>「青葉商店さんとの商談をもとに、お礼のメールを書いて」</p>
+        <p><span class="b">「青葉商店さんとの商談をもとに、</span><span class="b">お礼のメールを書いて」</span></p>
       </div>
     </div>
     <figcaption>説明用の見本です。人名と会社名は架空です。</figcaption>
@@ -178,15 +245,15 @@ footer p+p{margin-top:8px}
 
 <section id="drive"><div class="w">
   <div class="pair"><div>
-  <h2>録るほど、ドライブに仕事の記録がたまる</h2>
+  <h2><span class="b">録るほど、</span><span class="b">ドライブに</span><span class="b">仕事の記録がたまる</span></h2>
   <p class="in">行き先は、Googleドライブの「Laudnote」フォルダひとつです。日付と題名がついて並ぶので、朝は「毎日のまとめ」を開くだけで足ります。</p>
   </div><img src="img/drive.webp" width="627" height="604" alt="日ごとの書類が順番に収まったフォルダ。手前の1枚にやることが並んでいる"></div>
   <table class="files">
     <thead><tr><th scope="col">フォルダ</th><th scope="col">入るもの</th><th scope="col">形式</th></tr></thead>
     <tbody>
-      <tr><th scope="row">毎日のまとめ</th><td>1日1枚。やること、受けた依頼、相談、決まったこと、案件ごとの動き</td><td>Googleドキュメント</td></tr>
-      <tr><th scope="row">議事録</th><td>会議、商談、相談、講義。概要、決定事項、担当と期限つきのToDo</td><td>Googleドキュメント</td></tr>
-      <tr><th scope="row">文字起こし</th><td>録音の全文。話した人と時刻がつくので、元の発言まで戻れます</td><td>Markdown</td></tr>
+      <tr><th scope="row">毎日のまとめ</th><td>1日1枚。やること、受けた依頼、相談、決まったこと、案件ごとの動き</td><td class="k">Googleドキュメント</td></tr>
+      <tr><th scope="row">議事録</th><td>会議、商談、相談、講義。概要、決定事項、担当と期限つきのToDo</td><td class="k">Googleドキュメント</td></tr>
+      <tr><th scope="row">文字起こし</th><td>録音の全文。話した人と時刻がつくので、元の発言まで戻れます</td><td class="k">Markdown</td></tr>
     </tbody>
   </table>
 </div></section>
@@ -197,10 +264,10 @@ footer p+p{margin-top:8px}
   <p class="in">議事録とまとめはGoogleドキュメントで入ります。だから、同じGoogleアカウントのGeminiから、ドライブの資料として参照できます。会議の内容を貼り付けたり、説明し直したりする手間が減ります。</p>
   </div><img src="img/gemini.webp" width="1081" height="789" alt="議事録から、表、メール、チェックリストの3つが生まれる図"></div>
   <dl class="ask">
-    <div><dt>「先週の議事録から、期限が近いやることを表にして」</dt><dd>いくつもの会議に散らばった宿題を、1つの表にまとめる</dd></div>
-    <div><dt>「今月の相談を読んで、よく出る困りごとをまとめて」</dt><dd>ひと月分の会話から、次の提案の種を見つける</dd></div>
-    <div><dt>「公開日は、いつ、どの打ち合わせで決まった？」</dt><dd>過去の決定を、議事録までさかのぼって探す</dd></div>
-    <div><dt>「昨日のまとめのやることを、ToDoリストに入れて」</dt><dd>Google ToDo リストに移して、いつもの画面で追う</dd></div>
+    <div><dt><span class="b">「先週の議事録から、</span><span class="b">期限が近いやることを</span><span class="b">表にして」</span></dt><dd>いくつもの会議に散らばった宿題を、1つの表にまとめる</dd></div>
+    <div><dt><span class="b">「今月の相談を読んで、</span><span class="b">よく出る困りごとを</span><span class="b">まとめて」</span></dt><dd>ひと月分の会話から、次の提案の種を見つける</dd></div>
+    <div><dt><span class="b">「公開日は、いつ、</span><span class="b">どの打ち合わせで</span><span class="b">決まった？」</span></dt><dd>過去の決定を、議事録の中から探す</dd></div>
+    <div><dt><span class="b">「昨日のまとめのやることを、</span><span class="b">ToDoリストに入れて」</span></dt><dd>Google ToDo リストに移して、いつもの画面で追う</dd></div>
   </dl>
   <div class="how">
     <p>Geminiの設定でGoogle Workspaceの連携をオンにし、メッセージで「@」からGoogleドライブを選びます。くわしくは<a href="https://support.google.com/gemini/answer/15229592?hl=ja">Googleのヘルプ</a>をご覧ください。</p>
@@ -209,8 +276,8 @@ footer p+p{margin-top:8px}
 </div></section>
 
 <section id="plan"><div class="w">
-  <h2>無料プラン同士でも使えます</h2>
-  <p class="in">違いは、毎朝ひとりでに動くか、ひと言頼むかです。どちらで動くかは自動で決まります。</p>
+  <h2><span class="b">無料プラン同士でも</span><span class="b">使えます</span></h2>
+  <p class="in">違いは、毎朝ひとりでに動くか、<span class="b">ひと言</span>頼むかです。どちらで動くかは自動で決まります。</p>
   <table class="files cmp">
     <thead><tr><td style="border-color:var(--ink)"></td><th scope="col">Claude 無料</th><th scope="col">Claude 有料</th></tr></thead>
     <tbody>
@@ -226,10 +293,11 @@ footer p+p{margin-top:8px}
   <h2>はじめかた</h2>
   <p class="in">用意するのは、Plaud、Claude、Googleのアカウントです。Plaudアプリのクラウド同期と、Claudeの設定のコード実行をオンにしておきます。</p>
   <ol class="steps">
-    <li><img src="img/start1.webp" width="420" height="395" alt="パソコンにファイルが届いたところ"><h3>ファイルをダウンロードする</h3><a class="btn" href="laudnote.plugin" download>laudnote.plugin</a></li>
-    <li><img src="img/start2.webp" width="420" height="395" alt="ファイルを画面の受け皿に入れる手"><h3>Claudeに入れる</h3><p>パソコンでClaudeの「プラグイン」を開き、「追加」からアップロードします。</p></li>
-    <li><img src="img/start3.webp" width="485" height="395" alt="パソコンに向かって話しかける人"><h3>「Laudnoteをはじめる」と話しかける</h3><p>PlaudとGoogleドライブの接続を順に案内し、録音1件で試しに議事録を作ります。</p></li>
+    <li><img src="img/start1.webp" width="420" height="395" alt="パソコンにファイルが届いたところ"><div><h3><span><span class="b">ファイルを</span><span class="b">ダウンロードする</span></span></h3><a class="btn" href="laudnote.plugin" download>laudnote.plugin</a></div></li>
+    <li><img src="img/start2.webp" width="420" height="395" alt="ファイルを画面の受け皿に入れる手"><div><h3><span>Claudeに入れる</span></h3><p>パソコンでClaudeの「プラグイン」を開き、「追加」からアップロードします。</p></div></li>
+    <li><img src="img/start3.webp" width="485" height="395" alt="パソコンに向かって話しかける人"><div><h3><span><span class="b">「Laudnoteをはじめる」と</span><span class="b">話しかける</span></span></h3><p>PlaudとGoogleドライブの接続を順に案内し、録音1件で試しに議事録を作ります。</p></div></li>
   </ol>
+  <p class="pc">ファイルの追加はパソコンで行います。スマホで見ている方は、このページをパソコンで開いてください。<button type="button" id="share" hidden>このページを送る</button></p>
   <div class="cc">
     <h3>Claude Codeで使う場合</h3>
     <div class="cmd"><code id="c1">/plugin marketplace add katayama502/plaud-raw-audio-transcribe</code><button type="button" data-copy="c1" aria-live="polite">コピー</button></div>
@@ -238,7 +306,7 @@ footer p+p{margin-top:8px}
 </div></section>
 
 <section id="notes"><div class="w">
-  <div class="pair"><h2>使う前に知っておいてほしいこと</h2><img src="img/ask.webp" width="1154" height="737" alt="打ち合わせの前に、机の録音機を示して録音してよいか確かめる人"></div>
+  <div class="pair"><h2><span class="b">使う前に</span><span class="b">知っておいてほしいこと</span></h2><img src="img/ask.webp" width="1154" height="737" alt="打ち合わせの前に、机の録音機を示して録音してよいか確かめる人"></div>
   <dl class="notes">
     <div><dt>録音は、相手に伝えてから</dt><dd>周りの人の声も入ります。録ることを先に伝えてください。</dd></div>
     <div><dt>音声の扱い</dt><dd>外部の文字起こしサービスには送りません。作業用の音声は、文字起こしが終わったら消します。Plaudの録音は読むだけです。</dd></div>
